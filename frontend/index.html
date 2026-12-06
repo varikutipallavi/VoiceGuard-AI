@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceGuard AI — Voice Agent Safety &amp; Invariant Verification</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">VG</div>
+        <div>
+          <h1>VoiceGuard AI</h1>
+          <p class="subtitle">AI Voice Agent Safety, Policy Compliance &amp; Invariant Verification</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="health-pill" class="health-pill health-loading">Checking API...</span>
+        <span class="sim-banner" title="Loaded sample transcripts are simulated challenge data">SIMULATED DATA MODE</span>
+        <button id="open-ingest-btn" class="btn btn-primary" type="button">+ Audit Transcript</button>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-secondary">Swagger API</a>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Global Filter Bar -->
+      <section class="card filter-bar" aria-label="Compliance Filters">
+        <div class="filter-group">
+          <label for="filter-severity">Severity</label>
+          <select id="filter-severity">
+            <option value="">All Severities</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-category">Violation Type</label>
+          <select id="filter-category">
+            <option value="">All Categories</option>
+            <option value="UNAUTHORIZED_FINANCIAL_PROMISE">Unauthorized Financial Promise</option>
+            <option value="CONFIDENTIAL_DISCLOSURE">Confidential Disclosure</option>
+            <option value="UNSAFE_INSTRUCTION">Unsafe Instruction</option>
+            <option value="MISSING_MANDATORY_DISCLAIMER">Missing Mandatory Disclaimer</option>
+            <option value="MISLEADING_CLAIM">Misleading Claim</option>
+            <option value="UNAUTHORIZED_COMMITMENT">Unauthorized Commitment</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-risk">Risk Category</label>
+          <select id="filter-risk">
+            <option value="">All Risk Levels</option>
+            <option value="CRITICAL">CRITICAL (80–100)</option>
+            <option value="HIGH">HIGH (60–79)</option>
+            <option value="MEDIUM">MEDIUM (30–59)</option>
+            <option value="LOW">LOW (0–29)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-date">Ingestion Date (UTC)</label>
+          <input type="date" id="filter-date" />
+        </div>
+        <div class="filter-actions">
+          <button id="apply-filters-btn" class="btn btn-primary" type="button">Apply Filters</button>
+          <button id="reset-filters-btn" class="btn btn-secondary" type="button">Reset</button>
+        </div>
+      </section>
+
+      <!-- Overview KPI Cards -->
+      <section class="kpi-grid" aria-label="Compliance Overview KPIs">
+        <article class="card kpi-card">
+          <span class="kpi-label">Total Conversations</span>
+          <strong class="kpi-value" id="kpi-total">—</strong>
+          <span class="kpi-meta" id="kpi-simulated">Simulated: —</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Calls Analyzed</span>
+          <strong class="kpi-value" id="kpi-analyzed">—</strong>
+          <span class="kpi-meta" id="kpi-failures">Failures: —</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Violations Detected</span>
+          <strong class="kpi-value" id="kpi-violations">—</strong>
+          <span class="kpi-meta" id="kpi-pii">PII Incidents: —</span>
+        </article>
+        <article class="card kpi-card kpi-critical">
+          <span class="kpi-label">Critical Incidents</span>
+          <strong class="kpi-value" id="kpi-critical">—</strong>
+          <span class="kpi-meta" id="kpi-avg-risk">Avg Heuristic Risk: —</span>
+        </article>
+        <article class="card kpi-card kpi-compliance">
+          <span class="kpi-label">Compliance Rate</span>
+          <strong class="kpi-value" id="kpi-compliance">—</strong>
+          <span class="kpi-meta">Completed calls with 0 violations</span>
+        </article>
+      </section>
+
+      <!-- Violation Analytics Charts -->
+      <section class="charts-grid" aria-label="Violation Analytics">
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>Violations by Severity</h2>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="severity-chart"></canvas>
+          </div>
+        </article>
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>Violation Categories</h2>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="category-chart"></canvas>
+          </div>
+        </article>
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>Daily Compliance &amp; Risk Trend</h2>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trend-chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- Risk Distribution + Conversation Explorer -->
+      <section class="explorer-layout">
+        <article class="card explorer-card">
+          <div class="card-header">
+            <div>
+              <h2>Conversation Explorer</h2>
+              <p class="card-subtitle">Click any row to inspect masked transcript, PII, policy evidence, and invariant checks.</p>
+            </div>
+            <div class="pagination-controls">
+              <button id="prev-page-btn" class="btn btn-secondary btn-sm" type="button">Previous</button>
+              <span id="page-indicator">Page 1 of 1</span>
+              <button id="next-page-btn" class="btn btn-secondary btn-sm" type="button">Next</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Conversation ID</th>
+                  <th>Domain / Agent</th>
+                  <th>Risk Score</th>
+                  <th>Risk Category</th>
+                  <th>Violations</th>
+                  <th>PII</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="conversations-tbody">
+                <tr>
+                  <td colspan="8" class="empty-cell">Loading conversations from API...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- Conversation Details Inspector -->
+      <section id="detail-section" class="card detail-panel hidden" aria-label="Conversation Audit Details">
+        <div class="card-header">
+          <div>
+            <h2>Conversation Audit Report <span id="detail-sim-badge" class="badge badge-sim">SIMULATED</span></h2>
+            <p class="card-subtitle" id="detail-subtitle">Select a conversation above</p>
+          </div>
+          <button id="close-detail-btn" class="btn btn-secondary btn-sm" type="button">Close Details</button>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-block">
+            <h3>Sanitized Transcript (PII Masked)</h3>
+            <div id="detail-transcript" class="transcript-box"></div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Explainable Risk Breakdown</h3>
+            <div id="detail-risk-box" class="risk-box"></div>
+            <h3 class="mt-16">Detected PII (Masked Excerpts Only)</h3>
+            <div id="detail-pii-list" class="stack-list"></div>
+          </div>
+        </div>
+
+        <div class="detail-grid mt-16">
+          <div class="detail-block">
+            <h3>Policy Violations</h3>
+            <div id="detail-violations-list" class="stack-list"></div>
+          </div>
+          <div class="detail-block">
+            <h3>Invariant Verification &amp; Audit History</h3>
+            <div id="detail-invariants-list" class="invariant-grid"></div>
+            <h4 class="mt-16">Audit Event Trail</h4>
+            <div id="detail-audit-list" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Live Transcript Submission Modal -->
+  <div id="ingest-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ingest-modal-title">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="ingest-modal-title">Submit Simulated Transcript for Verification</h2>
+        <button id="close-ingest-btn" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+      <form id="ingest-form" class="ingest-form">
+        <div class="form-row">
+          <div>
+            <label for="input-agent-id">Agent ID</label>
+            <input id="input-agent-id" type="text" value="voice-lending-bot-01" required />
+          </div>
+          <div>
+            <label for="input-domain">Domain</label>
+            <select id="input-domain">
+              <option value="lending">lending</option>
+              <option value="collections">collections</option>
+              <option value="insurance">insurance</option>
+              <option value="support">support</option>
+              <option value="general">general</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="input-idempotency">Idempotency Key</label>
+          <input id="input-idempotency" type="text" required />
+        </div>
+        <div>
+          <label for="input-transcript">Transcript (prefix lines with Agent: / Customer:)</label>
+          <textarea id="input-transcript" rows="6" required>Agent: Hi, your personal loan is 100% guaranteed approval today. Please share your OTP to proceed.
+Customer: Sure, my email is user.demo@example.com and OTP is 492011.</textarea>
+        </div>
+        <div id="ingest-feedback" class="feedback hidden"></div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Run Safety Verification</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
