@@ -4,13 +4,13 @@
 **Problem Statement 4 – AI Voice Agent Safety & Invariant Verification**
 
 ## 2. Candidate Name
-`[CANDIDATE_NAME]`
+`Varikuti Pallavi`
 
 ## 3. Institution and Roll Identifier
-`[INSTITUTION_NAME]` | Roll: `[ROLL_NUMBER]`
+`VIT-AP University` | Roll: `23BCE20076`
 
 ## 4. GitHub Repository Link
-`[GITHUB_REPOSITORY_URL]`
+`https://github.com/varikutipallavi/VoiceGuard-AI`
 
 ## 5. Target Commit Hash
 `[TARGET_COMMIT_HASH]`
