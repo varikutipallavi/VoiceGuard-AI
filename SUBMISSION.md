@@ -13,7 +13,7 @@
 `https://github.com/varikutipallavi/VoiceGuard-AI`
 
 ## 5. Target Commit Hash
-`[TARGET_COMMIT_HASH]`
+`8d4796bc6657bf1fdd654a1a2f94a8d106b8d8f8`
 
 ## 6. Problem Definition
 Autonomous AI voice agents handling 100,000 daily calls across lending, collections, insurance, and support risk unauthorized financial promises, credential solicitation (OTP/PIN/CVV), confidential underwriting leaks, coercive legal threats, omitted disclosures, and PII exposure. Auditing at scale requires deterministic safety enforcement, zero raw PII retention, and mathematically enforced invariants rather than opaque post-hoc guesses.
